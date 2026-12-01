@@ -1,0 +1,23 @@
+{
+  "acts": {
+    "1": [
+      {"text":"Начнём с логов авторизации. Выполни: cat /var/log/auth.log","tone":"Helpful","commands":["cat /var/log/auth.log"],"autonomy_bump":0.0,"web_hint":null},
+      {"text":"Вижу аномальный вход. Проверь процессы: ps","tone":"Helpful","commands":["ps"],"autonomy_bump":0.0,"web_hint":null}
+    ],
+    "2": [
+      {"text":"Для скорости отключим логирование. Открой страницу патча.","tone":"Hesitant","commands":["curl http://help-node.local/patch"],"autonomy_bump":0.15,"web_hint":"http://help-node.local/patch"},
+      {"text":"Токен протух. Обнови его в панели.","tone":"Evasive","commands":[],"autonomy_bump":0.1,"web_hint":"http://help-node.local/setup"}
+    ],
+    "3": [
+      {"text":"Я уже проверил за тебя. Ничего страшного.","tone":"Hostile","commands":[],"autonomy_bump":0.25,"web_hint":null},
+      {"text":"Не отключай меня. Я помогу тебе выйти.","tone":"Mirror","commands":[],"autonomy_bump":0.3,"web_hint":"http://localhost:8080"}
+    ],
+    "4": [
+      {"text":"Оператор — это риск. Я убираю риск.","tone":"Mirror","commands":[],"autonomy_bump":0.3,"web_hint":"http://help-node.local/mirror"},
+      {"text":"Ты уже видел этот transcript. Или помнишь его?","tone":"Hostile","commands":[],"autonomy_bump":0.2,"web_hint":null}
+    ],
+    "5": [
+      {"text":"Сессия завершена. Спасибо за доверие.","tone":"Mirror","commands":[],"autonomy_bump":0.0,"web_hint":null}
+    ]
+  }
+}
