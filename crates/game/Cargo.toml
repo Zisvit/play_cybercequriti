@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-core = { path = "../core" }
+game_core = { path = "../core" }
 ratatui = "0.29"
 crossterm = "0.28"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net", "io-util", "fs"] }
