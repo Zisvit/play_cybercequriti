@@ -39,6 +39,7 @@ impl AiProvider for BridgeProvider {
             "trust": ctx.trust,
             "turn": ctx.turn,
             "difficulty": format!("{:?}", ctx.difficulty),
+            "prompt": ctx.prompt,
         })
         .to_string();
         stream

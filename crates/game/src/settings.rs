@@ -12,6 +12,7 @@ pub struct Settings {
     pub show_metrics: bool,
     pub difficulty: Difficulty,
     pub backend: BackendChoice,
+    pub endless_mode: bool,
 }
 
 impl Default for Settings {
@@ -19,7 +20,8 @@ impl Default for Settings {
         Self {
             show_metrics: false,
             difficulty: Difficulty::Operator,
-            backend: BackendChoice::Canned,
+            backend: BackendChoice::Live,
+            endless_mode: false,
         }
     }
 }
@@ -36,8 +38,10 @@ impl Settings {
     pub fn next_difficulty(&mut self) {
         self.difficulty = match self.difficulty {
             Difficulty::Rookie => Difficulty::Operator,
-            Difficulty::Operator => Difficulty::BlackBox,
-            Difficulty::BlackBox => Difficulty::Rookie,
+            Difficulty::Operator => Difficulty::Hardline,
+            Difficulty::Hardline => Difficulty::BlackBox,
+            Difficulty::BlackBox => Difficulty::Ghost,
+            Difficulty::Ghost => Difficulty::Rookie,
         };
     }
 }
@@ -47,19 +51,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn defaults_are_safe() {
+    fn defaults_are_live() {
         let settings = Settings::default();
         assert!(!settings.show_metrics);
-        assert_eq!(settings.backend, BackendChoice::Canned);
+        assert_eq!(settings.backend, BackendChoice::Live);
         assert_eq!(settings.difficulty, Difficulty::Operator);
+        assert!(!settings.endless_mode);
     }
 
     #[test]
     fn toggles_cycle() {
         let mut settings = Settings::default();
         settings.next_backend();
-        assert_eq!(settings.backend, BackendChoice::Live);
+        assert_eq!(settings.backend, BackendChoice::Local);
         settings.next_difficulty();
-        assert_eq!(settings.difficulty, Difficulty::BlackBox);
+        assert_eq!(settings.difficulty, Difficulty::Hardline);
     }
 }

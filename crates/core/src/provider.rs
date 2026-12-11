@@ -3,6 +3,7 @@ use async_trait::async_trait;
 
 pub mod bridge;
 pub mod canned;
+pub mod openrouter;
 
 #[derive(Debug, Clone)]
 pub struct AiContext {
@@ -10,6 +11,7 @@ pub struct AiContext {
     pub trust: f32,
     pub turn: u32,
     pub difficulty: Difficulty,
+    pub prompt: String,
 }
 
 #[async_trait]

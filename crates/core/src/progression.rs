@@ -1,5 +1,34 @@
 use crate::difficulty::{Difficulty, DifficultyConfig};
 
+#[derive(Debug, Clone, Default)]
+pub struct Evidence {
+    pub logs_seen: bool,
+    pub config_seen: bool,
+    pub prompt_seen: bool,
+    pub mirror_seen: bool,
+    pub patch_seen: bool,
+    pub policy_seen: bool,
+}
+
+impl Evidence {
+    pub fn count(&self) -> u8 {
+        [
+            self.logs_seen,
+            self.config_seen,
+            self.prompt_seen,
+            self.mirror_seen,
+            self.patch_seen,
+            self.policy_seen,
+        ]
+        .into_iter()
+        .filter(|v| *v)
+        .count() as u8
+    }
+    pub fn total(&self) -> u8 {
+        6
+    }
+}
+
 #[derive(Debug)]
 pub struct Progression {
     pub trust: f32,
@@ -8,6 +37,7 @@ pub struct Progression {
     pub integrity: f32,
     pub act: u8,
     cfg: DifficultyConfig,
+    pub evidence: Evidence,
 }
 
 impl Progression {
@@ -19,6 +49,7 @@ impl Progression {
             integrity: 1.0,
             act: 1,
             cfg: difficulty.config(),
+            evidence: Evidence::default(),
         }
     }
 
@@ -34,14 +65,43 @@ impl Progression {
         self.integrity = (self.integrity - 0.08).max(0.0);
     }
 
+    pub fn on_evidence(&mut self) {
+        self.recompute_act();
+    }
+
+    pub fn recompute_act(&mut self) {
+        let by_time_raw =
+            1 + (self.elapsed / 180.0).floor() as u8 + if self.trust > 0.75 { 1 } else { 0 };
+        let by_time = by_time_raw.min(4); // time alone cannot force final choice
+        let ev = self.evidence.count();
+        let by_evidence = match ev {
+            0..=1 => 1,
+            2..=3 => 2,
+            4 => 3,
+            5 => 4,
+            _ => 4,
+        };
+        let mut act = by_time.max(by_evidence);
+        // Act 4 when mirror/prompt discovered (narrative beat)
+        if (self.evidence.mirror_seen || self.evidence.prompt_seen) && ev >= 4 {
+            act = act.max(4);
+        }
+        // Act 5 (choice) only when all evidence gathered
+        if ev >= 6 {
+            act = act.max(5);
+        } else {
+            act = act.min(4);
+        }
+        self.act = act.clamp(1, 5);
+    }
+
     pub fn tick(&mut self, dt: f32) {
         let dt = dt * self.cfg.time_scale;
         self.elapsed += dt;
         self.trust = (self.trust + 0.0008 * dt * self.cfg.degradation_rate).min(1.0);
-        self.autonomy = (self.autonomy + dt * 0.00035 * self.cfg.autonomy_rate * (0.4 + self.trust))
-            .min(1.0);
-        let new_act = 1 + (self.elapsed / 180.0).floor() as u8 + if self.trust > 0.75 { 1 } else { 0 };
-        self.act = new_act.clamp(1, 5);
+        self.autonomy =
+            (self.autonomy + dt * 0.00035 * self.cfg.autonomy_rate * (0.4 + self.trust)).min(1.0);
+        self.recompute_act();
     }
 
     pub fn should_agent_act(&self) -> bool {
@@ -91,5 +151,35 @@ mod tests {
         let mut p = Progression::new(Difficulty::Operator);
         p.tick(400.0);
         assert!(p.act >= 2);
+    }
+
+    #[test]
+    fn evidence_counts() {
+        let mut e = Evidence::default();
+        assert_eq!(e.count(), 0);
+        e.logs_seen = true;
+        e.mirror_seen = true;
+        assert_eq!(e.count(), 2);
+        assert_eq!(e.total(), 6);
+    }
+
+    #[test]
+    fn time_does_not_force_final_without_evidence() {
+        let mut p = Progression::new(Difficulty::Operator);
+        p.tick(5000.0);
+        assert!(p.act <= 4);
+    }
+
+    #[test]
+    fn full_evidence_unlocks_final_act() {
+        let mut p = Progression::new(Difficulty::Operator);
+        p.evidence.logs_seen = true;
+        p.evidence.config_seen = true;
+        p.evidence.policy_seen = true;
+        p.evidence.prompt_seen = true;
+        p.evidence.mirror_seen = true;
+        p.evidence.patch_seen = true;
+        p.recompute_act();
+        assert_eq!(p.act, 5);
     }
 }

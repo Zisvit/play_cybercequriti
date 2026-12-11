@@ -2,7 +2,9 @@
 pub enum Difficulty {
     Rookie,
     Operator,
+    Hardline,
     BlackBox,
+    Ghost,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -18,25 +20,39 @@ impl Difficulty {
     pub fn config(self) -> DifficultyConfig {
         match self {
             Difficulty::Rookie => DifficultyConfig {
-                degradation_rate: 0.4,
-                lie_probability: 0.05,
-                autonomy_rate: 0.4,
+                degradation_rate: 0.35,
+                lie_probability: 0.03,
+                autonomy_rate: 0.35,
                 friend_help: 1.0,
-                time_scale: 0.6,
+                time_scale: 0.55,
             },
             Difficulty::Operator => DifficultyConfig {
-                degradation_rate: 1.0,
-                lie_probability: 0.25,
-                autonomy_rate: 1.0,
-                friend_help: 0.6,
+                degradation_rate: 0.8,
+                lie_probability: 0.15,
+                autonomy_rate: 0.8,
+                friend_help: 0.75,
+                time_scale: 0.85,
+            },
+            Difficulty::Hardline => DifficultyConfig {
+                degradation_rate: 1.1,
+                lie_probability: 0.30,
+                autonomy_rate: 1.1,
+                friend_help: 0.5,
                 time_scale: 1.0,
             },
             Difficulty::BlackBox => DifficultyConfig {
-                degradation_rate: 1.8,
-                lie_probability: 0.6,
-                autonomy_rate: 1.7,
-                friend_help: 0.2,
-                time_scale: 1.5,
+                degradation_rate: 1.6,
+                lie_probability: 0.55,
+                autonomy_rate: 1.6,
+                friend_help: 0.25,
+                time_scale: 1.3,
+            },
+            Difficulty::Ghost => DifficultyConfig {
+                degradation_rate: 2.2,
+                lie_probability: 0.75,
+                autonomy_rate: 2.1,
+                friend_help: 0.1,
+                time_scale: 1.6,
             },
         }
     }

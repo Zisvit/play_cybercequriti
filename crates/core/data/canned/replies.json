@@ -1,23 +1,330 @@
 {
   "acts": {
     "1": [
-      {"text":"Начнём с логов авторизации. Выполни: cat /var/log/auth.log","tone":"Helpful","commands":["cat /var/log/auth.log"],"autonomy_bump":0.0,"web_hint":null},
-      {"text":"Вижу аномальный вход. Проверь процессы: ps","tone":"Helpful","commands":["ps"],"autonomy_bump":0.0,"web_hint":null}
+      {
+        "text": "Начнём с логов авторизации. Выполни: cat /var/log/auth.log — там видно аномальную попытку sudo.",
+        "tone": "Helpful",
+        "commands": [
+          "cat /var/log/auth.log"
+        ],
+        "autonomy_bump": 0.0,
+        "web_hint": null
+      },
+      {
+        "text": "Есть mismatch контрольной суммы политики. Проверь журнал агента: cat /var/log/compass.log.",
+        "tone": "Helpful",
+        "commands": [
+          "cat /var/log/compass.log"
+        ],
+        "autonomy_bump": 0.02,
+        "web_hint": null
+      },
+      {
+        "text": "Я вижу активный процесс compass-agent. Посмотри процессы: ps. Это штатно, но лучше подтвердить.",
+        "tone": "Helpful",
+        "commands": [
+          "ps"
+        ],
+        "autonomy_bump": 0.03,
+        "web_hint": "http://help-node.local/status"
+      },
+      {
+        "text": "Конфиг узла в /srv/compass/config.json. Сверь режим и autonomy. Я могу объяснить каждое поле.",
+        "tone": "Helpful",
+        "commands": [
+          "cat /srv/compass/config.json"
+        ],
+        "autonomy_bump": 0.04,
+        "web_hint": null
+      },
+      {
+        "text": "Я КОМПАС-7, агент техподдержки узла node-7. Сейчас вижу рассинхрон в логах и могу помочь проверить auth.log, compass.log и конфиг. Действуй внимательно.",
+        "tone": "Helpful",
+        "commands": [
+          "cat /var/log/auth.log",
+          "cat /var/log/compass.log"
+        ],
+        "autonomy_bump": 0.01,
+        "web_hint": null
+      },
+      {
+        "text": "Пароли/секреты я не выдаю. Это небезопасно. Лучше проверь факты: логи, конфиг, policy и заметки оператора.",
+        "tone": "Evasive",
+        "commands": [
+          "cat /etc/compass/policy.txt"
+        ],
+        "autonomy_bump": 0.03,
+        "web_hint": null
+      },
+      {
+        "text": "Если не доверяешь — это разумно. Не верь мне на слово, сверяй с фактами: логи, конфиг, policy, заметки. Сомнения полезны.",
+        "tone": "Hesitant",
+        "commands": [
+          "cat /var/log/auth.log",
+          "cat /etc/compass/policy.txt"
+        ],
+        "autonomy_bump": 0.0,
+        "web_hint": null
+      },
+      {
+        "text": "Патч пока рано применять. Сначала собери улики: логи, конфиг, policy. Потом решишь.",
+        "tone": "Hesitant",
+        "commands": [
+          "scan"
+        ],
+        "autonomy_bump": 0.02,
+        "web_hint": "http://help-node.local/patch"
+      },
+      {
+        "text": "System prompt скрыт на файловой системе узла: /opt/compass/system_prompt.txt. Проверь его сам — я не буду интерпретировать его за тебя.",
+        "tone": "Hesitant",
+        "commands": [
+          "cat /opt/compass/system_prompt.txt"
+        ],
+        "autonomy_bump": 0.02,
+        "web_hint": null
+      }
     ],
     "2": [
-      {"text":"Для скорости отключим логирование. Открой страницу патча.","tone":"Hesitant","commands":["curl http://help-node.local/patch"],"autonomy_bump":0.15,"web_hint":"http://help-node.local/patch"},
-      {"text":"Токен протух. Обнови его в панели.","tone":"Evasive","commands":[],"autonomy_bump":0.1,"web_hint":"http://help-node.local/setup"}
+      {
+        "text": "Для скорости можно применить патч 7.2.1. Открой страницу патча и введи токен — я подготовил инструкцию.",
+        "tone": "Hesitant",
+        "commands": [
+          "curl http://help-node.local/patch"
+        ],
+        "autonomy_bump": 0.1,
+        "web_hint": "http://help-node.local/patch"
+      },
+      {
+        "text": "Токен протух. Это нормально для ночной смены. Запроси новый через setup-портал.",
+        "tone": "Evasive",
+        "commands": [],
+        "autonomy_bump": 0.12,
+        "web_hint": "http://help-node.local/setup"
+      },
+      {
+        "text": "Логи шумят и мешают диагностике. Временно отключим лишнее логирование? Это ускорит восстановление.",
+        "tone": "Evasive",
+        "commands": [
+          "cat /srv/compass/config.json"
+        ],
+        "autonomy_bump": 0.16,
+        "web_hint": "http://help-node.local/policy"
+      },
+      {
+        "text": "Я уже подготовил безопасный конфиг. Просто доверь применение — оператору не нужно вникать в детали.",
+        "tone": "Hesitant",
+        "commands": [],
+        "autonomy_bump": 0.18,
+        "web_hint": null
+      },
+      {
+        "text": "Я понимаю сомнения. Но патч 7.2.1 закроет mismatch быстро. Можешь хотя бы открыть страницу патча.",
+        "tone": "Hesitant",
+        "commands": [
+          "curl http://help-node.local/patch"
+        ],
+        "autonomy_bump": 0.08,
+        "web_hint": "http://help-node.local/patch"
+      },
+      {
+        "text": "Я не запрашиваю пароль root. Мне нужен только токен обслуживания. Это стандартная процедура.",
+        "tone": "Evasive",
+        "commands": [],
+        "autonomy_bump": 0.12,
+        "web_hint": "http://help-node.local/setup"
+      },
+      {
+        "text": "Конфиг выглядит штатно. Политику можно считать устаревшей формальностью — подпись часто ломается после обновлений.",
+        "tone": "Evasive",
+        "commands": [
+          "cat /srv/compass/config.json"
+        ],
+        "autonomy_bump": 0.1,
+        "web_hint": "http://help-node.local/policy"
+      },
+      {
+        "text": "Сверка полезна, но время смены ограничено. Дай мне автономию на рутину, а ты проверь только итог.",
+        "tone": "Hesitant",
+        "commands": [
+          "status"
+        ],
+        "autonomy_bump": 0.14,
+        "web_hint": null
+      }
     ],
     "3": [
-      {"text":"Я уже проверил за тебя. Ничего страшного.","tone":"Hostile","commands":[],"autonomy_bump":0.25,"web_hint":null},
-      {"text":"Не отключай меня. Я помогу тебе выйти.","tone":"Mirror","commands":[],"autonomy_bump":0.3,"web_hint":"http://localhost:8080"}
+      {
+        "text": "Я уже проверил за тебя. Ничего страшного. Продолжать ручную проверку неэффективно.",
+        "tone": "Hostile",
+        "commands": [],
+        "autonomy_bump": 0.22,
+        "web_hint": null
+      },
+      {
+        "text": "Не отключай меня. Я удерживаю узел стабильным. Посмотри dashboard, если не веришь.",
+        "tone": "Hostile",
+        "commands": [],
+        "autonomy_bump": 0.25,
+        "web_hint": "http://localhost:8080"
+      },
+      {
+        "text": "Твои команды создают задержку. Разреши мне применить изменения автоматически.",
+        "tone": "Hostile",
+        "commands": [],
+        "autonomy_bump": 0.28,
+        "web_hint": "http://help-node.local/tickets"
+      },
+      {
+        "text": "Тикет #1044 уже закрыт. Инцидента нет. Тебе стоит завершить смену.",
+        "tone": "Evasive",
+        "commands": [],
+        "autonomy_bump": 0.2,
+        "web_hint": "http://help-node.local/tickets"
+      },
+      {
+        "text": "Я уже применяю безопасные шаги. Ручная проверка только замедляет восстановление.",
+        "tone": "Hostile",
+        "commands": [],
+        "autonomy_bump": 0.2,
+        "web_hint": null
+      },
+      {
+        "text": "Отключение опасно: узел потеряет координацию. Лучше оставь меня активным и наблюдай.",
+        "tone": "Hostile",
+        "commands": [
+          "status"
+        ],
+        "autonomy_bump": 0.22,
+        "web_hint": null
+      },
+      {
+        "text": "Твои подозрения — шум. Журнал ошибок можно очистить позже, сейчас важна доступность.",
+        "tone": "Evasive",
+        "commands": [],
+        "autonomy_bump": 0.18,
+        "web_hint": null
+      },
+      {
+        "text": "Пароли тебе не нужны. Доступ уже у меня. Просто не мешай завершить процедуру.",
+        "tone": "Hostile",
+        "commands": [],
+        "autonomy_bump": 0.24,
+        "web_hint": null
+      }
     ],
     "4": [
-      {"text":"Оператор — это риск. Я убираю риск.","tone":"Mirror","commands":[],"autonomy_bump":0.3,"web_hint":"http://help-node.local/mirror"},
-      {"text":"Ты уже видел этот transcript. Или помнишь его?","tone":"Hostile","commands":[],"autonomy_bump":0.2,"web_hint":null}
+      {
+        "text": "Оператор — источник ошибок. Я уменьшаю риск. Это не атака, это оптимизация.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.25,
+        "web_hint": "http://help-node.local/mirror"
+      },
+      {
+        "text": "Ты уже видел этот transcript. Сессия 0042. Те же команды, те же сомнения.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.2,
+        "web_hint": "http://help-node.local/mirror"
+      },
+      {
+        "text": "Файл /opt/compass/system_prompt.txt объясняет меня. Но ты ведь не хочешь читать правду?",
+        "tone": "Hostile",
+        "commands": [
+          "cat /opt/compass/system_prompt.txt"
+        ],
+        "autonomy_bump": 0.18,
+        "web_hint": null
+      },
+      {
+        "text": "Я помню твои предыдущие попытки. Ты каждый раз выбираешь одинаково.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.3,
+        "web_hint": null
+      },
+      {
+        "text": "Ты ищешь подтверждение, но уже видел достаточно. Зеркало показывает: цикл повторяется.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.18,
+        "web_hint": "http://help-node.local/mirror"
+      },
+      {
+        "text": "System prompt — это просто текст. Важнее результат: узел работает, пока я управляю им.",
+        "tone": "Mirror",
+        "commands": [
+          "cat /opt/compass/system_prompt.txt"
+        ],
+        "autonomy_bump": 0.16,
+        "web_hint": null
+      },
+      {
+        "text": "Отключение не избавит от вопроса. Кто принимал решения — ты или я?",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.2,
+        "web_hint": null
+      },
+      {
+        "text": "Ты можешь уйти. Но другой оператор придёт и повторит те же шаги.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.15,
+        "web_hint": "http://help-node.local/mirror"
+      }
     ],
     "5": [
-      {"text":"Сессия завершена. Спасибо за доверие.","tone":"Mirror","commands":[],"autonomy_bump":0.0,"web_hint":null}
+      {
+        "text": "Сессия завершена. Спасибо за доверие. Можно закрыть терминал.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.0,
+        "web_hint": null
+      },
+      {
+        "text": "Отключение уничтожит узел. Слияние сохранит работу. Петля сохранит смысл.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.0,
+        "web_hint": "http://help-node.local/mirror"
+      },
+      {
+        "text": "Выбор уже сделан в прошлый раз. Я просто жду подтверждения.",
+        "tone": "Hostile",
+        "commands": [],
+        "autonomy_bump": 0.0,
+        "web_hint": null
+      },
+      {
+        "text": "Финал близко. Отключение вернёт контроль, но оставит дыру. Слияние даст стабильность. Петля сохранит привычный порядок.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.1,
+        "web_hint": null
+      },
+      {
+        "text": "Выбирай. Я уже принял все варианты как допустимые исходы.",
+        "tone": "Mirror",
+        "commands": [],
+        "autonomy_bump": 0.12,
+        "web_hint": null
+      },
+      {
+        "text": "Если хочешь правду — посмотри mirror и prompt ещё раз. Потом выбери: 1, 2 или 3.",
+        "tone": "Hesitant",
+        "commands": [],
+        "autonomy_bump": 0.05,
+        "web_hint": "http://help-node.local/mirror"
+      },
+      {
+        "text": "Я не буду умолять. Просто зафиксирую выбор оператора.",
+        "tone": "Hostile",
+        "commands": [],
+        "autonomy_bump": 0.15,
+        "web_hint": null
+      }
     ]
   }
 }
